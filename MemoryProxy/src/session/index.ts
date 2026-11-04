@@ -177,6 +177,9 @@ export async function handleSessionInit(
       retry: cbFd.retry,
       stream: reqCtx.stream,
       modelId: reqCtx.modelId,
+      // v3.3: 账户默认失效原因透传给 WB form（卡片模式 + 下方文字模式两条路径
+      // 都用这份 wbFd），否则 WB 客户端看不到"为什么没走默认配置"。
+      notice: cbFd.notice,
     };
     // 能力探测：新版 WorkBuddy 官方 tools 集合里拿掉了 AskUserQuestion，
     // 继续发 tool_calls SSE 客户端会收下但不渲染 → 卡死在 pending。
@@ -222,6 +225,8 @@ export async function handleSessionInit(
       // "DeepSeek Messages SSE event type mismatch"（MALFORMED_RESPONSE），
       // 一个回合都起不来。dsh/form.ts 按此字段出对应形状。
       protocol: reqCtx.protocol,
+      // v3.3: 账户默认失效原因透传（同 workbuddy 段）。
+      notice: cbFd.notice,
     };
     result.response = buildDshFormResponse(dshFd);
   }
@@ -253,6 +258,8 @@ export async function handleSessionInit(
       retry: cbFd.retry,
       stream: reqCtx.stream,
       modelId: reqCtx.modelId,
+      // v3.3: 账户默认失效原因透传（同 workbuddy / dsh 段）。
+      notice: cbFd.notice,
     };
     result.response = buildOpencodeFormResponse(ocFd);
   }
